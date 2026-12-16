@@ -109,7 +109,7 @@ export const NAV_ITEMS = NAV_GROUPS.flatMap((g) => [...g.items]);
 export const MOBILE_NAV_PRIMARY = [
   { href: "/", labelKey: "nav.dashboard", icon: "layout-dashboard" },
   { href: "/transactions", labelKey: "nav.transactions", icon: "arrow-left-right" },
-  { href: "/life", labelKey: "nav.life", icon: "sunrise" },
+  { href: "/accounts", labelKey: "nav.accounts", icon: "wallet" },
   { href: "/budget", labelKey: "nav.budget", icon: "piggy-bank" },
 ] as const;
 
@@ -176,5 +176,5 @@ export const DEFAULT_DASHBOARD_WIDGETS: DashboardWidgetId[] = [
   "balance",
   "monthly",
   "recent",
-  "life",
+  "chart",
 ];

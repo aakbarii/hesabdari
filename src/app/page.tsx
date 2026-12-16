@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Header } from "@/components/layout/header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   Sheet,
@@ -217,207 +217,187 @@ export default function DashboardPage() {
     <>
       <Header title={say("داشبورد", "Dashboard")} />
       <div className="p-4 lg:p-8 space-y-6 motion-stagger">
-        {/* Architectural Double-Bezel Hero Summary */}
-        <section className="surface-bezel">
-          <div className="surface-bezel-inner flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-muted/50 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+        {/* Unified Minimal Double-Bezel Hero */}
+        <section className="surface-bezel rounded-[1.75rem]">
+          <div className="surface-bezel-inner rounded-[1.5rem] p-6 sm:p-8 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 {data ? getJalaliMonthName(data.month, locale) : say("ماه جاری", "Current month")}
               </div>
-              <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{say("خلاصهٔ مالی", "Financial overview")}</h2>
-              <p className="text-xs sm:text-sm text-muted-foreground">{say("درآمد، هزینه و ماندهٔ خالص این ماه", "Income, expenses, and net balance for this month")}</p>
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/reports"
+                  className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground transition-colors duration-150"
+                >
+                  {say("گزارش‌ها", "Reports")}
+                  <ArrowLeft className="size-3.5" />
+                </Link>
+                <Sheet>
+                  <SheetTrigger
+                    aria-label={say("تنظیم نما", "Customize view")}
+                    title={say("تنظیم نما", "Customize view")}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/70 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted/70 hover:text-foreground transition-colors duration-150 active:scale-[0.97]"
+                  >
+                    <Settings2 className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">{say("تنظیم نما", "Customize")}</span>
+                  </SheetTrigger>
+                  <SheetContent side="left">
+                    <SheetHeader>
+                      <SheetTitle>
+                        {locale === "en" ? "Dashboard widgets" : "ویجت‌های داشبورد"}
+                      </SheetTitle>
+                    </SheetHeader>
+                    <div className="space-y-2 mt-6">
+                      {(Object.keys(DASHBOARD_WIDGETS) as DashboardWidgetId[]).map(
+                        (id) => {
+                          const on = widgets.includes(id);
+                          return (
+                            <div
+                              key={id}
+                              className="flex items-center gap-2.5 rounded-xl border border-border/70 p-3"
+                            >
+                              <input
+                                disabled={savingWidgets}
+                                type="checkbox"
+                                checked={on}
+                                onChange={() => toggleWidget(id)}
+                                className="h-4 w-4 accent-primary"
+                              />
+                              <span className="text-sm flex-1">
+                                {t(DASHBOARD_WIDGETS[id].labelKey as MessageKey)}
+                              </span>
+                              {on && (
+                                <div className="flex gap-1">
+                                  <button
+                                    type="button"
+                                    disabled={savingWidgets}
+                                    className="rounded-lg border p-1 hover:bg-muted transition-colors"
+                                    onClick={() => moveWidget(id, -1)}
+                                    aria-label="up"
+                                  >
+                                    <ChevronUp className="h-3.5 w-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={savingWidgets}
+                                    className="rounded-lg border p-1 hover:bg-muted transition-colors"
+                                    onClick={() => moveWidget(id, 1)}
+                                    aria-label="down"
+                                  >
+                                    <ChevronDown className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        }
+                      )}
+                    </div>
+                  </SheetContent>
+                </Sheet>
+              </div>
             </div>
-            {data && (
-              <div className="border-t border-border/70 pt-4 sm:border-t-0 sm:border-s sm:ps-6 sm:pt-0 sm:min-w-[220px]">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-xs font-medium text-muted-foreground">{say("تراز ماه", "Monthly balance")}</p>
-                  {data.monthly.income > 0 && (
-                    <span className={cn(
-                      "rounded-full px-2 py-0.5 text-[11px] font-semibold tabular",
-                      data.monthly.balance >= 0
-                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                        : "bg-rose-500/10 text-rose-700 dark:text-rose-300"
-                    )}>
-                      {Math.round((data.monthly.balance / data.monthly.income) * 100)}%
-                    </span>
+
+            {data ? (
+              <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                <div className="space-y-4">
+                  <div>
+                    <p className="text-xs font-medium text-muted-foreground">
+                      {say("موجودی کل", "Total balance")}
+                    </p>
+                    <p className="mt-1.5 text-3xl sm:text-5xl font-bold tracking-tight text-foreground tabular">
+                      {formatToman(data.totalBalance)}
+                    </p>
+                  </div>
+
+                  {show("monthly") && (
+                    <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                      <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/8 border border-emerald-500/15 px-3 py-1.5 text-xs">
+                        <TrendingUp className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <span className="text-muted-foreground">{say("درآمد", "Income")}:</span>
+                        <span className="font-semibold text-emerald-700 dark:text-emerald-300 tabular">
+                          {formatToman(data.monthly.income)}
+                        </span>
+                      </div>
+                      <div className="inline-flex items-center gap-2 rounded-full bg-rose-500/8 border border-rose-500/15 px-3 py-1.5 text-xs">
+                        <TrendingDown className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
+                        <span className="text-muted-foreground">{say("هزینه", "Expense")}:</span>
+                        <span className="font-semibold text-rose-700 dark:text-rose-300 tabular">
+                          {formatToman(data.monthly.expense)}
+                        </span>
+                      </div>
+                      <div className="inline-flex items-center gap-2 rounded-full bg-muted/60 border border-border/60 px-3 py-1.5 text-xs">
+                        <span className="text-muted-foreground">{say("تراز ماه", "Net")}:</span>
+                        <span
+                          className={cn(
+                            "font-semibold tabular",
+                            data.monthly.balance >= 0
+                              ? "text-emerald-700 dark:text-emerald-300"
+                              : "text-rose-700 dark:text-rose-300"
+                          )}
+                        >
+                          {formatToman(data.monthly.balance)}
+                        </span>
+                      </div>
+                    </div>
                   )}
                 </div>
-                <p className="mt-1.5 text-2xl font-bold tracking-tight tabular">{formatToman(data.monthly.balance)}</p>
-                <Link href="/reports" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
-                  {say("گزارش تحلیلی", "Analytics report")} <ArrowLeft className="size-3.5" />
-                </Link>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <Link
+                    href="/transactions?new=expense"
+                    className="group inline-flex items-center gap-2.5 rounded-full bg-primary px-5 py-2.5 text-xs sm:text-sm font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]"
+                  >
+                    <span>{say("ثبت هزینه", "Add expense")}</span>
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary-foreground/15 transition-transform duration-200 group-hover:-translate-x-0.5">
+                      <ArrowDownRight className="h-3.5 w-3.5" />
+                    </span>
+                  </Link>
+                  <Link
+                    href="/transactions?new=income"
+                    className="group inline-flex items-center gap-2.5 rounded-full border border-emerald-500/25 bg-emerald-500/8 px-5 py-2.5 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/14 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]"
+                  >
+                    <span>{say("ثبت درآمد", "Add income")}</span>
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/15 transition-transform duration-200 group-hover:-translate-x-0.5">
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </span>
+                  </Link>
+                </div>
               </div>
-            )}
+            ) : loading ? (
+              <div className="space-y-4">
+                <div className="h-10 w-48 motion-skeleton rounded-xl" />
+                <div className="flex gap-2">
+                  <div className="h-8 w-28 motion-skeleton rounded-full" />
+                  <div className="h-8 w-28 motion-skeleton rounded-full" />
+                </div>
+              </div>
+            ) : null}
           </div>
         </section>
-        <div className="grid grid-cols-[minmax(0,1fr)_44px] items-center gap-2 sm:flex sm:flex-wrap sm:justify-between">
-          <div className="flex min-w-0 gap-2">
-            <Link
-              href="/transactions?new=expense"
-              className={cn(
-                buttonVariants({ variant: "default" }),
-                "min-h-11 flex-1 px-3 text-xs sm:flex-none sm:px-4 sm:text-sm rounded-2xl font-bold bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm border-0"
-              )}
-            >
-              <ArrowDownRight className="h-4 w-4 ml-1" />
-              {say("ثبت هزینه", "Add expense")}
-            </Link>
-            <Link
-              href="/transactions?new=income"
-              className={cn(
-                buttonVariants({ variant: "outline" }),
-                "min-h-11 flex-1 px-3 text-xs sm:flex-none sm:px-4 sm:text-sm rounded-2xl font-semibold bg-emerald-50/80 text-emerald-700 border-emerald-200 hover:bg-emerald-100/70 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800/60"
-              )}
-            >
-              <ArrowUpRight className="h-4 w-4 ml-1" />
-              {say("ثبت درآمد", "Add income")}
-            </Link>
-          </div>
-          <Sheet>
-            <SheetTrigger
-              aria-label={say("تنظیم ویجت‌ها", "Arrange widgets")}
-              title={say("تنظیم ویجت‌ها", "Arrange widgets")}
-              className="inline-flex items-center gap-2 rounded-2xl border border-border/80 bg-card/80 px-3.5 py-2.5 text-xs sm:text-sm font-medium hover:bg-muted/80 backdrop-blur-xs transition shadow-xs"
-            >
-              <Settings2 className="h-4 w-4 text-muted-foreground" />
-              <span className="sr-only sm:not-sr-only">{say("تنظیم ویجت‌ها", "Arrange widgets")}</span>
-            </SheetTrigger>
-            <SheetContent side="left">
-              <SheetHeader>
-                <SheetTitle>
-                  {locale === "en" ? "Dashboard widgets" : "ویجت‌های داشبورد"}
-                </SheetTitle>
-              </SheetHeader>
-              <div className="space-y-2 mt-6">
-                {(Object.keys(DASHBOARD_WIDGETS) as DashboardWidgetId[]).map(
-                  (id) => {
-                    const on = widgets.includes(id);
-                    return (
-                      <div
-                        key={id}
-                        className="flex items-center gap-2 rounded-lg border p-3"
-                      >
-                        <input
-                          disabled={savingWidgets}
-                          type="checkbox"
-                          checked={on}
-                          onChange={() => toggleWidget(id)}
-                          className="h-4 w-4"
-                        />
-                        <span className="text-sm flex-1">
-                          {t(DASHBOARD_WIDGETS[id].labelKey as MessageKey)}
-                        </span>
-                        {on && (
-                          <div className="flex gap-1">
-                            <button
-                              type="button"
-                              disabled={savingWidgets}
-                              className="rounded border p-1 hover:bg-muted"
-                              onClick={() => moveWidget(id, -1)}
-                              aria-label="up"
-                            >
-                              <ChevronUp className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              disabled={savingWidgets}
-                              className="rounded border p-1 hover:bg-muted"
-                              onClick={() => moveWidget(id, 1)}
-                              aria-label="down"
-                            >
-                              <ChevronDown className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  }
-                )}
-              </div>
-            </SheetContent>
-          </Sheet>
-        </div>
 
         {error ? (
-          <Card><CardContent className="flex flex-col items-center gap-4 py-10 text-center" role="alert">
+          <Card className="rounded-3xl"><CardContent className="flex flex-col items-center gap-4 py-12 text-center" role="alert">
             <AlertTriangle className="h-9 w-9 text-amber-500" />
             <h2 className="text-lg font-semibold">{say("داشبورد بارگذاری نشد", "Dashboard didn't load")}</h2>
             <p className="text-sm text-muted-foreground">{say("اتصال به سرور را بررسی کنید و دوباره تلاش کنید.", "Check the connection and try again.")}</p>
-            <Button variant="outline" onClick={() => setReload((value) => value + 1)}><RefreshCw className="h-4 w-4" /> {say("تلاش دوباره", "Try again")}</Button>
+            <Button variant="outline" className="rounded-full" onClick={() => setReload((value) => value + 1)}><RefreshCw className="h-4 w-4" /> {say("تلاش دوباره", "Try again")}</Button>
           </CardContent></Card>
         ) : loading ? (
-          <div className="dashboard-summary grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-            {[1, 2, 3].map((i) => (
-              <Card key={i} className={cn("overflow-hidden", i === 1 && "col-span-2 md:col-span-1")}>
-                <CardContent className="h-28 motion-skeleton rounded-lg" />
-              </Card>
-            ))}
+          <div className="grid gap-6 lg:grid-cols-12">
+            <Card className="lg:col-span-7 rounded-3xl overflow-hidden"><CardContent className="h-72 motion-skeleton" /></Card>
+            <Card className="lg:col-span-5 rounded-3xl overflow-hidden"><CardContent className="h-72 motion-skeleton" /></Card>
           </div>
         ) : data ? (
           <>
-            {widgets.length === 0 && <Card><CardContent className="py-10 text-center text-muted-foreground">{say("ویجت‌های دلخواهتان را از «تنظیم ویجت‌ها» فعال کنید.", "Turn widgets on from Arrange widgets.")}</CardContent></Card>}
-            {show("balance") || show("monthly") ? (
-              <div className="dashboard-summary grid grid-cols-2 gap-3.5 md:grid-cols-3 md:gap-4">
-                {show("balance") && (
-                  <div className="surface-bezel col-span-2 md:col-span-1">
-                    <Card className="motion-lift surface-bezel-inner h-full border-0 shadow-none">
-                      <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
-                          {say("موجودی کل", "Total balance")}
-                        </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-border/60 bg-muted/60 text-foreground">
-                          <Wallet className="h-4 w-4" />
-                        </div>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground tabular">
-                          {formatToman(data.totalBalance)}
-                        </p>
-                      </CardContent>
-                    </Card>
-                  </div>
-                )}
-                {show("monthly") && (
-                  <>
-                    <div className="surface-bezel">
-                      <Card className="motion-lift surface-bezel-inner h-full border-0 shadow-none">
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                          <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
-                            {say("درآمد", "Income")} {getJalaliMonthName(data.month, locale)}
-                          </CardTitle>
-                          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
-                            <TrendingUp className="h-4 w-4" />
-                          </div>
-                        </CardHeader>
-                        <CardContent>
-                          <p className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular">
-                            {formatToman(data.monthly.income)}
-                          </p>
-                        </CardContent>
-                      </Card>
-                    </div>
-                    <div className="surface-bezel">
-                      <Card className="motion-lift surface-bezel-inner h-full border-0 shadow-none">
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                          <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
-                            {say("هزینه", "Expenses")} {getJalaliMonthName(data.month, locale)}
-                          </CardTitle>
-                          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-500/12 text-rose-600 dark:text-rose-400">
-                            <TrendingDown className="h-4 w-4" />
-                          </div>
-                        </CardHeader>
-                        <CardContent>
-                          <p className="text-xl sm:text-2xl font-bold text-rose-600 dark:text-rose-400 tabular">
-                            {formatToman(data.monthly.expense)}
-                          </p>
-                        </CardContent>
-                      </Card>
-                    </div>
-                  </>
-                )}
-              </div>
-            ) : null}
+            {widgets.length === 0 && (
+              <Card className="rounded-3xl">
+                <CardContent className="py-10 text-center text-sm text-muted-foreground">
+                  {say("ویجت‌های دلخواهتان را از «تنظیم نما» فعال کنید.", "Turn widgets on from Customize.")}
+                </CardContent>
+              </Card>
+            )}
 
             {show("forecast") && (
               <Card>
@@ -565,37 +545,26 @@ export default function DashboardPage() {
               </Card>
             )}
 
-            {(show("chart") || show("recent")) && (
-              <div className="grid gap-6 lg:grid-cols-2">
-                {show("chart") && (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>{say("هزینه‌ها بر اساس دسته‌بندی", "Expenses by category")}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <ExpenseCategoryChart data={chartData} emptyLabel={say("هنوز هزینه‌ای ثبت نشده", "No expenses yet")} />
-                    </CardContent>
-                  </Card>
-                )}
-
+            {(show("recent") || show("chart")) && (
+              <div className="grid gap-6 lg:grid-cols-12">
                 {show("recent") && (
-                  <Card>
-                    <CardHeader className="flex items-center justify-between gap-3">
-                      <CardTitle>{say("آخرین تراکنش‌ها", "Recent transactions")}</CardTitle>
-                      <Link href="/transactions" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">{say("مشاهده همه", "See all")} <ArrowLeft className="h-3 w-3" /></Link>
+                  <Card className={cn("rounded-3xl border-border/70", show("chart") ? "lg:col-span-7" : "lg:col-span-12")}>
+                    <CardHeader className="flex flex-row items-center justify-between gap-3 pb-3">
+                      <CardTitle className="text-base">{say("آخرین تراکنش‌ها", "Recent transactions")}</CardTitle>
+                      <Link href="/transactions" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">{say("مشاهده همه", "See all")} <ArrowLeft className="h-3 w-3" /></Link>
                     </CardHeader>
                     <CardContent>
                       {data.recent.length > 0 ? (
-                        <div className="divide-y divide-border/60">
+                        <div className="divide-y divide-border/50">
                           {data.recent.map((tx) => (
-                            <div key={tx.id} className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1">
+                            <div key={tx.id} className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1 transition-colors hover:bg-muted/30 -mx-2 px-2 rounded-xl">
                               <div className="flex min-w-0 items-center gap-3">
                                 <div
                                   className={cn(
-                                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
+                                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
                                     tx.type === "income"
-                                      ? "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400"
-                                      : "bg-rose-500/12 text-rose-600 dark:text-rose-400"
+                                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                                      : "bg-rose-500/10 text-rose-600 dark:text-rose-400"
                                   )}
                                 >
                                   {tx.type === "income" ? <ArrowUpRight className="h-4 w-4" /> : <ArrowDownRight className="h-4 w-4" />}
@@ -617,8 +586,24 @@ export default function DashboardPage() {
                           ))}
                         </div>
                       ) : (
-                        <div className="flex flex-col items-center gap-3 py-10 text-center"><span className="rounded-2xl bg-primary/8 p-4 text-primary"><Wallet className="h-7 w-7" /></span><p className="font-medium">{say("اولین قدم برای مدیریت مالی", "Start with one account")}</p><p className="text-xs text-muted-foreground">{say("یک حساب بسازید و درآمدها و هزینه‌ها را ثبت کنید.", "Add an account, then record income and expenses.")}</p><Link href="/accounts" className="text-sm font-semibold text-primary hover:underline">{say("مدیریت حساب‌ها ←", "Go to accounts")}</Link></div>
+                        <div className="flex flex-col items-center gap-3 py-10 text-center">
+                          <span className="rounded-full bg-primary/8 p-4 text-primary"><Wallet className="h-6 w-6" /></span>
+                          <p className="font-medium text-sm">{say("اولین قدم برای مدیریت مالی", "Start with one account")}</p>
+                          <p className="text-xs text-muted-foreground">{say("یک حساب بسازید و درآمدها و هزینه‌ها را ثبت کنید.", "Add an account, then record income and expenses.")}</p>
+                          <Link href="/accounts" className="text-xs font-semibold text-primary hover:underline">{say("مدیریت حساب‌ها ←", "Go to accounts")}</Link>
+                        </div>
                       )}
+                    </CardContent>
+                  </Card>
+                )}
+
+                {show("chart") && (
+                  <Card className={cn("rounded-3xl border-border/70", show("recent") ? "lg:col-span-5" : "lg:col-span-12")}>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base">{say("توزیع هزینه‌ها", "Expenses by category")}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <ExpenseCategoryChart data={chartData} emptyLabel={say("هنوز هزینه‌ای ثبت نشده", "No expenses yet")} />
                     </CardContent>
                   </Card>
                 )}

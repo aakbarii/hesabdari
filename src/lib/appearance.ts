@@ -67,8 +67,8 @@ export const ACCENT_COLORS = [
 
 export type AccentColorId = (typeof ACCENT_COLORS)[number]["id"];
 
-export const DEFAULT_APPEARANCE_MOOD: AppearanceMood = "masculine";
-export const DEFAULT_ACCENT_COLOR: AccentColorId = "slate";
+export const DEFAULT_APPEARANCE_MOOD: AppearanceMood = "minimal";
+export const DEFAULT_ACCENT_COLOR: AccentColorId = "emerald";
 
 /** Routes that cannot be hidden from navigation */
 export const LOCKED_NAV_HREFS = ["/", "/settings"] as const;
@@ -93,7 +93,22 @@ export function filterNavForGender(
 
 export type NavHref = (typeof NAV_ITEMS)[number]["href"];
 
-export const DEFAULT_HIDDEN_NAV_HREFS = ["/nutrition", "/fitness"] as const;
+export const DEFAULT_HIDDEN_NAV_HREFS = [
+  "/debts",
+  "/assets",
+  "/goals",
+  "/life",
+  "/growth",
+  "/journal",
+  "/maintenance",
+  "/cycle",
+  "/selfcare",
+  "/sleep",
+  "/meds",
+  "/nutrition",
+  "/fitness",
+  "/groups",
+] as const;
 
 export function getAllNavHrefs(): string[] {
   return NAV_ITEMS.map((item) => item.href);

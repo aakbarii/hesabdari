@@ -45,15 +45,15 @@ export function Sidebar() {
         <AppLogo size="md" subtitle={en ? "Personal Ledger" : "دفتر مالی شخصی"} />
       </div>
 
-      <nav aria-label={en ? "Main menu" : "منوی اصلی"} className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
+      <nav aria-label={en ? "Main menu" : "منوی اصلی"} className="flex-1 space-y-4 overflow-y-auto px-3.5 py-6">
         {navGroups.map((group) => (
           <div key={group.titleKey} className="space-y-1">
-            {group.titleKey !== "nav.group.overview" && (
-              <p className="px-3 pb-1 text-[11px] font-semibold text-muted-foreground/70 tracking-wide select-none">
+            {navGroups.length > 3 && group.titleKey !== "nav.group.overview" && (
+              <p className="px-3 pb-1 text-[11px] font-medium text-muted-foreground/60 tracking-wide select-none">
                 {t(group.titleKey as MessageKey)}
               </p>
             )}
-            <div className="space-y-0.5">
+            <div className="space-y-1">
               {group.items.map((item) => {
                 const Icon = getNavIcon(item.icon);
                 const isActive =
@@ -66,10 +66,10 @@ export function Sidebar() {
                     href={item.href}
                     aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "group relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors",
+                      "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors duration-200 active:scale-[0.98]",
                       isActive
-                        ? "bg-card text-foreground font-semibold border border-border/80 shadow-[0_1px_2px_oklch(0.18_0.02_250/0.05)]"
-                        : "text-muted-foreground font-medium hover:bg-muted/60 hover:text-foreground border border-transparent"
+                        ? "bg-card text-foreground font-semibold border border-border/70 shadow-[0_1px_2px_oklch(0.18_0.02_250/0.04)]"
+                        : "text-muted-foreground font-medium hover:bg-muted/50 hover:text-foreground border border-transparent"
                     )}
                   >
                     <Icon
@@ -79,6 +79,7 @@ export function Sidebar() {
                       )}
                     />
                     <span className="truncate">{t(item.labelKey as MessageKey)}</span>
+                    {isActive && <span className="ms-auto h-1.5 w-1.5 rounded-full bg-primary" />}
                   </Link>
                 );
               })}
