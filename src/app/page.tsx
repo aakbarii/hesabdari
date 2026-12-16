@@ -217,20 +217,39 @@ export default function DashboardPage() {
     <>
       <Header title={say("داشبورد", "Dashboard")} />
       <div className="p-4 lg:p-8 space-y-6 motion-stagger">
-        <section className="flex flex-col gap-5 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          <div className="space-y-1">
-            <h2 className="text-xl font-semibold sm:text-2xl">{say("خلاصهٔ مالی", "Financial overview")}</h2>
-            <p className="text-sm text-muted-foreground">{say("درآمد، هزینه و ماندهٔ ماه جاری", "Income, expenses and balance for this month")}</p>
-          </div>
-          {data && (
-            <div className="border-t border-border pt-4 sm:border-t-0 sm:border-s sm:ps-6 sm:pt-0">
-              <p className="text-xs text-muted-foreground">{say("مانده", "Balance")} · {getJalaliMonthName(data.month, locale)}</p>
-              <p className="mt-1 text-xl font-semibold tabular-nums">{formatToman(data.monthly.balance)}</p>
-              <Link href="/reports" className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline">
-                {say("گزارش مالی", "Financial report")} <ArrowLeft className="size-3.5" />
-              </Link>
+        {/* Architectural Double-Bezel Hero Summary */}
+        <section className="surface-bezel">
+          <div className="surface-bezel-inner flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-muted/50 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                {data ? getJalaliMonthName(data.month, locale) : say("ماه جاری", "Current month")}
+              </div>
+              <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{say("خلاصهٔ مالی", "Financial overview")}</h2>
+              <p className="text-xs sm:text-sm text-muted-foreground">{say("درآمد، هزینه و ماندهٔ خالص این ماه", "Income, expenses, and net balance for this month")}</p>
             </div>
-          )}
+            {data && (
+              <div className="border-t border-border/70 pt-4 sm:border-t-0 sm:border-s sm:ps-6 sm:pt-0 sm:min-w-[220px]">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xs font-medium text-muted-foreground">{say("تراز ماه", "Monthly balance")}</p>
+                  {data.monthly.income > 0 && (
+                    <span className={cn(
+                      "rounded-full px-2 py-0.5 text-[11px] font-semibold tabular",
+                      data.monthly.balance >= 0
+                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                        : "bg-rose-500/10 text-rose-700 dark:text-rose-300"
+                    )}>
+                      {Math.round((data.monthly.balance / data.monthly.income) * 100)}%
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1.5 text-2xl font-bold tracking-tight tabular">{formatToman(data.monthly.balance)}</p>
+                <Link href="/reports" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+                  {say("گزارش تحلیلی", "Analytics report")} <ArrowLeft className="size-3.5" />
+                </Link>
+              </div>
+            )}
+          </div>
         </section>
         <div className="grid grid-cols-[minmax(0,1fr)_44px] items-center gap-2 sm:flex sm:flex-wrap sm:justify-between">
           <div className="flex min-w-0 gap-2">
@@ -339,56 +358,62 @@ export default function DashboardPage() {
           <>
             {widgets.length === 0 && <Card><CardContent className="py-10 text-center text-muted-foreground">{say("ویجت‌های دلخواهتان را از «تنظیم ویجت‌ها» فعال کنید.", "Turn widgets on from Arrange widgets.")}</CardContent></Card>}
             {show("balance") || show("monthly") ? (
-              <div className="dashboard-summary grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+              <div className="dashboard-summary grid grid-cols-2 gap-3.5 md:grid-cols-3 md:gap-4">
                 {show("balance") && (
-                  <Card className="motion-lift col-span-2 md:col-span-1 rounded-[26px] border-border/70 shadow-xs hover:shadow-md transition-shadow">
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                      <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
-                        {say("موجودی کل", "Total balance")}
-                      </CardTitle>
-                      <div className="flex h-8 w-8 items-center justify-center rounded-2xl bg-accent text-primary">
-                        <Wallet className="h-4 w-4" />
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-                        {formatToman(data.totalBalance)}
-                      </p>
-                    </CardContent>
-                  </Card>
+                  <div className="surface-bezel col-span-2 md:col-span-1">
+                    <Card className="motion-lift surface-bezel-inner h-full border-0 shadow-none">
+                      <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
+                          {say("موجودی کل", "Total balance")}
+                        </CardTitle>
+                        <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-border/60 bg-muted/60 text-foreground">
+                          <Wallet className="h-4 w-4" />
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground tabular">
+                          {formatToman(data.totalBalance)}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </div>
                 )}
                 {show("monthly") && (
                   <>
-                    <Card className="motion-lift rounded-[26px] border-border/70 shadow-xs hover:shadow-md transition-shadow">
-                      <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
-                          {say("درآمد", "Income")} {getJalaliMonthName(data.month, locale)}
-                        </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-2xl bg-emerald-100/80 text-emerald-600 dark:bg-emerald-950/40">
-                          <TrendingUp className="h-4 w-4" />
-                        </div>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-                          {formatToman(data.monthly.income)}
-                        </p>
-                      </CardContent>
-                    </Card>
-                    <Card className="motion-lift rounded-[26px] border-border/70 shadow-xs hover:shadow-md transition-shadow">
-                      <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
-                          {say("هزینه", "Expenses")} {getJalaliMonthName(data.month, locale)}
-                        </CardTitle>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-2xl bg-rose-100/80 text-rose-500 dark:bg-rose-950/40">
-                          <TrendingDown className="h-4 w-4" />
-                        </div>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-xl sm:text-2xl font-bold text-rose-500 dark:text-rose-400">
-                          {formatToman(data.monthly.expense)}
-                        </p>
-                      </CardContent>
-                    </Card>
+                    <div className="surface-bezel">
+                      <Card className="motion-lift surface-bezel-inner h-full border-0 shadow-none">
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                          <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
+                            {say("درآمد", "Income")} {getJalaliMonthName(data.month, locale)}
+                          </CardTitle>
+                          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+                            <TrendingUp className="h-4 w-4" />
+                          </div>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular">
+                            {formatToman(data.monthly.income)}
+                          </p>
+                        </CardContent>
+                      </Card>
+                    </div>
+                    <div className="surface-bezel">
+                      <Card className="motion-lift surface-bezel-inner h-full border-0 shadow-none">
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                          <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
+                            {say("هزینه", "Expenses")} {getJalaliMonthName(data.month, locale)}
+                          </CardTitle>
+                          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-500/12 text-rose-600 dark:text-rose-400">
+                            <TrendingDown className="h-4 w-4" />
+                          </div>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-xl sm:text-2xl font-bold text-rose-600 dark:text-rose-400 tabular">
+                            {formatToman(data.monthly.expense)}
+                          </p>
+                        </CardContent>
+                      </Card>
+                    </div>
                   </>
                 )}
               </div>
@@ -561,19 +586,31 @@ export default function DashboardPage() {
                     </CardHeader>
                     <CardContent>
                       {data.recent.length > 0 ? (
-                        <div className="space-y-3">
+                        <div className="divide-y divide-border/60">
                           {data.recent.map((tx) => (
-                            <div key={tx.id} className="flex items-center justify-between py-2 border-b last:border-0">
-                              <div className="flex items-center gap-3">
-                                <div className={`flex h-9 w-9 items-center justify-center rounded-full ${tx.type === "income" ? "bg-emerald-100 text-emerald-600" : "bg-red-100 text-red-600"}`}>
+                            <div key={tx.id} className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1">
+                              <div className="flex min-w-0 items-center gap-3">
+                                <div
+                                  className={cn(
+                                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
+                                    tx.type === "income"
+                                      ? "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400"
+                                      : "bg-rose-500/12 text-rose-600 dark:text-rose-400"
+                                  )}
+                                >
                                   {tx.type === "income" ? <ArrowUpRight className="h-4 w-4" /> : <ArrowDownRight className="h-4 w-4" />}
                                 </div>
-                                <div>
-                                  <p className="font-medium text-sm">{tx.description || tx.categoryName || say("بدون عنوان", "Untitled")}</p>
-                                  <p className="text-xs text-muted-foreground">{tx.accountName} · {formatJalaliDate(tx.date)}</p>
+                                <div className="min-w-0">
+                                  <p className="truncate font-medium text-sm text-foreground">{tx.description || tx.categoryName || say("بدون عنوان", "Untitled")}</p>
+                                  <p className="truncate text-xs text-muted-foreground">{tx.accountName} · {formatJalaliDate(tx.date)}</p>
                                 </div>
                               </div>
-                              <p className={`font-semibold text-sm ${tx.type === "income" ? "text-emerald-600" : "text-red-600"}`}>
+                              <p
+                                className={cn(
+                                  "shrink-0 font-semibold text-sm tabular",
+                                  tx.type === "income" ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
+                                )}
+                              >
                                 {tx.type === "income" ? "+" : "-"}{formatToman(tx.amount)}
                               </p>
                             </div>

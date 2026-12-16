@@ -167,34 +167,34 @@ html.dark[data-appearance="feminine"] {
 }
 
 html[data-appearance="masculine"] {
-  --primary: #334a67;
-  --sidebar-primary: #334a67;
-  --background: oklch(0.982 0.006 250);
+  --primary: #0f172a;
+  --sidebar-primary: #0f172a;
+  --background: oklch(0.984 0.003 245);
   --card: oklch(1 0 0);
-  --muted: oklch(0.958 0.008 250);
-  --secondary: oklch(0.965 0.007 250);
-  --accent: oklch(0.955 0.026 250);
-  --accent-foreground: oklch(0.32 0.048 250);
-  --border: oklch(0.915 0.010 250);
-  --input: oklch(0.91 0.010 250);
-  --sidebar: oklch(1 0 0);
-  --sidebar-border: oklch(0.915 0.010 250);
-  --radius: 0.5rem;
+  --muted: oklch(0.96 0.005 245);
+  --secondary: oklch(0.968 0.004 245);
+  --accent: oklch(0.955 0.012 245);
+  --accent-foreground: oklch(0.22 0.03 245);
+  --border: oklch(0.915 0.007 245);
+  --input: oklch(0.91 0.007 245);
+  --sidebar: oklch(0.995 0.002 245);
+  --sidebar-border: oklch(0.92 0.006 245);
+  --radius: 0.875rem;
 }
 html.dark[data-appearance="masculine"] {
-  --primary: #8fa8c2;
-  --sidebar-primary: #8fa8c2;
-  --background: oklch(0.155 0.012 250);
-  --card: oklch(0.2 0.013 250);
-  --muted: oklch(0.25 0.012 250);
-  --secondary: oklch(0.26 0.012 250);
-  --accent: oklch(0.28 0.030 250);
-  --accent-foreground: oklch(0.95 0.018 250);
+  --primary: #34d399;
+  --sidebar-primary: #34d399;
+  --background: oklch(0.145 0.012 250);
+  --card: oklch(0.185 0.013 250);
+  --muted: oklch(0.235 0.012 250);
+  --secondary: oklch(0.245 0.012 250);
+  --accent: oklch(0.255 0.02 250);
+  --accent-foreground: oklch(0.95 0.012 250);
   --border: oklch(1 0 0 / 8%);
   --input: oklch(1 0 0 / 12%);
-  --sidebar: oklch(0.18 0.012 250);
+  --sidebar: oklch(0.165 0.012 250);
   --sidebar-border: oklch(1 0 0 / 8%);
-  --radius: 0.5rem;
+  --radius: 0.875rem;
 }
 
 html[data-appearance="ocean"] {
@@ -497,13 +497,33 @@ html.dark[data-appearance="cozy"] {
   }
 }
 
-/* Workspace surfaces: subtle ambient background and the dashboard banner. */
+/* Workspace surfaces: architectural ledger framing and tabular numerals. */
 .app-shell { min-width: 0; position: relative; }
-.app-shell main > .motion-page > div { max-width: 1280px; margin-inline: auto; }
-[data-slot="card"] { box-shadow: 0 1px 2px oklch(0.2 0.02 165 / 0.04); }
-[data-slot="card-title"] { font-weight: 600; letter-spacing: -0.01em; }
+.app-shell main > .motion-page > div { max-width: 1240px; margin-inline: auto; }
+[data-slot="card"] {
+  box-shadow:
+    0 1px 2px oklch(0.18 0.02 250 / 0.04),
+    0 0 0 1px oklch(0.18 0.02 250 / 0.02);
+}
+.dark [data-slot="card"] {
+  box-shadow:
+    0 1px 2px oklch(0 0 0 / 0.25),
+    inset 0 1px 0 oklch(1 0 0 / 0.04);
+}
+[data-slot="card-title"] { font-weight: 600; letter-spacing: -0.015em; }
 [data-slot="table-container"] { border-radius: var(--radius); }
-.tabular { font-variant-numeric: tabular-nums; }
+.tabular { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.surface-bezel {
+  border-radius: 1.375rem;
+  border: 1px solid color-mix(in oklch, var(--border) 75%, transparent);
+  background: color-mix(in oklch, var(--muted) 52%, transparent);
+  padding: 0.25rem;
+}
+.surface-bezel-inner {
+  border-radius: 1.125rem;
+  border: 1px solid color-mix(in oklch, var(--border) 85%, transparent);
+  background: var(--card);
+}
 
 .dashboard-welcome {
   color: white;

@@ -1,73 +1,17 @@
 "use client";
 
 import Link from "next/link";
-
-
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import {
-  LayoutDashboard,
-  ArrowLeftRight,
-  Wallet,
-  PiggyBank,
-  HandCoins,
-  BarChart3,
-  Target,
-  Gem,
-  Settings,
-  LogOut,
-  Sunrise,
-  Utensils,
-  Dumbbell,
-  Timer,
-  BookOpen,
-  Smile,
-  Wrench,
-  ShieldCheck,
-  HeartPulse,
-  Sparkles,
-  Users,
-  Moon,
-  Pill,
-  Plane,
-  Flame,
-  Inbox,
-} from "lucide-react";
+import { LogOut, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { AppLogo } from "@/components/layout/app-logo";
-
+import { getNavIcon } from "@/components/layout/nav-icons";
 import { AUTH_ENABLED } from "@/lib/app-config";
 import { useAppearance } from "@/components/appearance-provider";
 import { useLocale } from "@/components/locale-provider";
 import type { MessageKey } from "@/lib/i18n";
-
-const iconMap = {
-  "layout-dashboard": LayoutDashboard,
-  "arrow-left-right": ArrowLeftRight,
-  wallet: Wallet,
-  target: Target,
-  gem: Gem,
-  "piggy-bank": PiggyBank,
-  "hand-coins": HandCoins,
-  "bar-chart-3": BarChart3,
-  settings: Settings,
-  sunrise: Sunrise,
-  utensils: Utensils,
-  dumbbell: Dumbbell,
-  timer: Timer,
-  "book-open": BookOpen,
-  smile: Smile,
-  wrench: Wrench,
-  "heart-pulse": HeartPulse,
-  sparkles: Sparkles,
-  users: Users,
-  moon: Moon,
-  pill: Pill,
-  plane: Plane,
-  flame: Flame,
-  inbox: Inbox,
-};
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -93,23 +37,25 @@ export function Sidebar() {
     router.push("/login");
   };
 
-  return (
-    <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 lg:start-0 border-e border-border/70 bg-sidebar">
-      <div className="flex h-16 items-center px-5 border-b border-border/70">
-        <AppLogo size="md" />
-      </div>
-      <nav aria-label={en ? "Main menu" : "منوی اصلی"} className="flex-1 space-y-4 overflow-y-auto px-3 py-4">
+  const initials = userName.trim().slice(0, 1) || (en ? "U" : "ح");
 
+  return (
+    <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 lg:start-0 border-e border-sidebar-border bg-sidebar">
+      <div className="flex h-16 items-center justify-between px-5 border-b border-sidebar-border">
+        <AppLogo size="md" subtitle={en ? "Personal Ledger" : "دفتر مالی شخصی"} />
+      </div>
+
+      <nav aria-label={en ? "Main menu" : "منوی اصلی"} className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
         {navGroups.map((group) => (
           <div key={group.titleKey} className="space-y-1">
             {group.titleKey !== "nav.group.overview" && (
-              <p className="px-3 pt-2 pb-1 text-[11px] font-bold text-muted-foreground/75 tracking-wider select-none">
+              <p className="px-3 pb-1 text-[11px] font-semibold text-muted-foreground/70 tracking-wide select-none">
                 {t(group.titleKey as MessageKey)}
               </p>
             )}
             <div className="space-y-0.5">
               {group.items.map((item) => {
-                const Icon = iconMap[item.icon as keyof typeof iconMap];
+                const Icon = getNavIcon(item.icon);
                 const isActive =
                   item.href === "/"
                     ? pathname === "/"
@@ -120,13 +66,18 @@ export function Sidebar() {
                     href={item.href}
                     aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
+                      "group relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors",
                       isActive
-                        ? "bg-sidebar-accent text-sidebar-accent-foreground font-bold shadow-xs"
-                        : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                        ? "bg-card text-foreground font-semibold border border-border/80 shadow-[0_1px_2px_oklch(0.18_0.02_250/0.05)]"
+                        : "text-muted-foreground font-medium hover:bg-muted/60 hover:text-foreground border border-transparent"
                     )}
                   >
-                    {Icon && <Icon className="h-4.5 w-4.5 shrink-0" />}
+                    <Icon
+                      className={cn(
+                        "h-4 w-4 shrink-0 transition-colors",
+                        isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                      )}
+                    />
                     <span className="truncate">{t(item.labelKey as MessageKey)}</span>
                   </Link>
                 );
@@ -135,28 +86,34 @@ export function Sidebar() {
           </div>
         ))}
       </nav>
-      <div className="p-4 border-t space-y-2">
+
+      <div className="p-3 border-t border-sidebar-border space-y-1.5">
         {userName && (
-          <p className="truncate px-3 text-xs text-muted-foreground">{userName}</p>
+          <div className="flex items-center gap-2.5 rounded-xl bg-muted/50 px-2.5 py-2">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground text-xs font-semibold">
+              {initials}
+            </span>
+            <span className="truncate text-xs font-medium text-foreground">{userName}</span>
+          </div>
         )}
         {isAdmin && (
           <Link
             href="/sanjabadmin"
-            className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground transition-colors"
           >
-            <ShieldCheck className="h-5 w-5" />
+            <ShieldCheck className="h-4 w-4 shrink-0" />
             {en ? "Admin" : "پنل مدیریت"}
           </Link>
         )}
-        {/* Login/logout temporarily disabled; restore with AUTH_ENABLED. */}
         {AUTH_ENABLED && (
           <Button
             variant="ghost"
-            className="w-full justify-start gap-3 text-muted-foreground"
+            size="sm"
+            className="w-full justify-start gap-2.5 rounded-xl px-3 text-xs font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10"
             onClick={logout}
           >
-            <LogOut className="h-5 w-5" />
-            {en ? "Log out" : "خروج"}
+            <LogOut className="h-4 w-4 shrink-0" />
+            {en ? "Log out" : "خروج از حساب"}
           </Button>
         )}
       </div>

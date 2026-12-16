@@ -17,9 +17,9 @@ export const metadata: Metadata = {
     default: "حسابداری | مدیریت مالی شخصی",
     template: "%s | حسابداری",
   },
-  description: "مدیریت دخل‌وخرج، حساب‌ها، بودجه و برنامه‌های شخصی",
+  description: "مدیریت هوشمند و مینیمال دخل‌وخرج، حساب‌ها، بودجه و گزارش‌های مالی",
   applicationName: "حسابداری",
-  manifest: "/manifest.json?v=5",
+  manifest: "/manifest.json?v=6",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -30,10 +30,11 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/icon-192.png?v=5", sizes: "192x192", type: "image/png" },
-      { url: "/icon-512.png?v=5", sizes: "512x512", type: "image/png" },
+      { url: "/icon.svg?v=6", type: "image/svg+xml" },
+      { url: "/icon-192.png?v=6", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png?v=6", sizes: "512x512", type: "image/png" },
     ],
-    apple: [{ url: "/apple-touch-icon.png?v=5", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: "/apple-touch-icon.png?v=6", sizes: "180x180", type: "image/png" }],
   },
   other: {
     "mobile-web-app-capable": "yes",
@@ -45,8 +46,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#edf2f8" },
-    { media: "(prefers-color-scheme: dark)", color: "#101a28" },
+    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
   ],
 };
 

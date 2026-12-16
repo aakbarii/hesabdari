@@ -26,22 +26,19 @@ export function StatCard({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "rounded-2xl border border-border/70 bg-card p-5 shadow-[0_1px_2px_oklch(0.2_0.02_165/0.04)]",
-        className
-      )}
-    >
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        {icon ? (
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted text-muted-foreground [&_svg]:h-4 [&_svg]:w-4">
-            {icon}
-          </span>
-        ) : null}
+    <div className={cn("surface-bezel", className)}>
+      <div className="surface-bezel-inner h-full p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-xs font-medium text-muted-foreground sm:text-sm">{label}</p>
+          {icon ? (
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-muted/60 text-muted-foreground [&_svg]:h-4 [&_svg]:w-4">
+              {icon}
+            </span>
+          ) : null}
+        </div>
+        <p className={cn("mt-3 text-xl font-bold tracking-tight tabular sm:text-2xl", toneClass[tone])}>{value}</p>
+        {hint ? <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p> : null}
       </div>
-      <p className={cn("mt-2 text-2xl font-semibold tracking-tight tabular-nums", toneClass[tone])}>{value}</p>
-      {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }

@@ -2,64 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  ArrowLeftRight,
-  PiggyBank,
-  Sunrise,
-  Utensils,
-  Dumbbell,
-  Wallet,
-  Target,
-  Gem,
-  HandCoins,
-  BarChart3,
-  Timer,
-  BookOpen,
-  Smile,
-  Wrench,
-  Settings,
-  HeartPulse,
-  Sparkles,
-  Users,
-  Moon,
-  Pill,
-  Plane,
-  Flame,
-  Inbox,
-} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MobileMoreNav } from "@/components/layout/mobile-more-nav";
+import { getNavIcon } from "@/components/layout/nav-icons";
 import { useAppearance } from "@/components/appearance-provider";
 import { useLocale } from "@/components/locale-provider";
 import type { MessageKey } from "@/lib/i18n";
-
-const iconMap = {
-  "layout-dashboard": LayoutDashboard,
-  "arrow-left-right": ArrowLeftRight,
-  "piggy-bank": PiggyBank,
-  sunrise: Sunrise,
-  utensils: Utensils,
-  dumbbell: Dumbbell,
-  wallet: Wallet,
-  target: Target,
-  gem: Gem,
-  "hand-coins": HandCoins,
-  "bar-chart-3": BarChart3,
-  timer: Timer,
-  "book-open": BookOpen,
-  smile: Smile,
-  wrench: Wrench,
-  settings: Settings,
-  "heart-pulse": HeartPulse,
-  sparkles: Sparkles,
-  users: Users,
-  moon: Moon,
-  pill: Pill,
-  plane: Plane,
-  flame: Flame,
-  inbox: Inbox,
-};
 
 export function MobileNav() {
   const pathname = usePathname();
@@ -70,11 +18,11 @@ export function MobileNav() {
   return (
     <nav
       aria-label={locale === "en" ? "Shortcuts" : "دسترسی سریع"}
-      className="app-mobile-nav lg:hidden fixed bottom-0 inset-x-0 z-50 border-t border-border/70 bg-card/90 backdrop-blur-xl supports-[backdrop-filter]:bg-card/75 pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_40px_-28px_oklch(0.2_0.05_160/0.35)]"
+      className="app-mobile-nav lg:hidden fixed bottom-0 inset-x-0 z-50 border-t border-border/70 bg-card/90 backdrop-blur-xl supports-[backdrop-filter]:bg-card/75 pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_40px_-28px_oklch(0.2_0.05_245/0.35)]"
     >
       <div className="grid items-stretch gap-1 px-2 py-2" style={{ gridTemplateColumns: `repeat(${mobilePrimary.length + 1}, minmax(0, 1fr))` }}>
         {mobilePrimary.map((item) => {
-          const Icon = iconMap[item.icon as keyof typeof iconMap];
+          const Icon = getNavIcon(item.icon);
           const isActive =
             item.href === "/"
               ? pathname === "/"
